@@ -69,7 +69,7 @@ function render(cat, order) {
 
     emojiElement.textContent = spreadedProducts[i].emoji
     namnElement.textContent = spreadedProducts[i].name
-    prisElement.textContent = spreadedProducts[i].price + " kr"
+    prisElement.textContent = spreadedProducts[i].price 
     buttonElement.textContent = "Add to cart"
     emojiElement.classList.add("emoji")
     buttonElement.classList.add("buttonAdd")
@@ -152,7 +152,7 @@ console.log(choice1)
 
 render(choice1, choice2);
 
-
+ 
 })
 
 priceSelect.addEventListener("change", function(){
