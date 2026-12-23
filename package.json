@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/StefanSugic23/webshop-practice#readme",
   "dependencies": {
+    "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "pg": "^8.23.1"
   }
