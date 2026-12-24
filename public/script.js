@@ -9,35 +9,38 @@ const cartNumber = document.querySelector("#cartNumber")
 const categorySelect = document.querySelector("#category")
 const priceSelect = document.querySelector("#priceSelect")
 
-// Product Data
-const products = [
-  { id: 1, name: "Headphones", price: 499, emoji: "🎧", category: "audio" },
-  { id: 2, name: "Keyboard", price: 799, emoji: "⌨️", category: "computer" },
-  { id: 3, name: "Mouse", price: 349, emoji: "🖱️", category: "computer" },
-  { id: 4, name: "Webcam", price: 599, emoji: "📷", category: "computer" },
-  { id: 5, name: "Speaker", price: 699, emoji: "🔊", category: "audio" },
-  { id: 6, name: "Phone case", price: 149, emoji: "📱", category: "phone" },
-  { id: 7, name: "Charger", price: 199, emoji: "🔌", category: "phone" },
-  { id: 8, name: "Backpack", price: 899, emoji: "🎒", category: "other" },
-  { id: 9, name: "Desk lamp", price: 299, emoji: "💡", category: "other" },
-  { id: 10, name: "Notebook", price: 99, emoji: "📓", category: "other" },
-];
+let products = [];
 
-// Loading saved cart
-let cart = [];
+const getProducts = async() => {
+    try {
+        const response = await fetch('/api/products');
 
-try {
-  const saved = localStorage.getItem("cart");
-  cart = JSON.parse(saved) || [];
-} catch (error) {
-  console.log("Could not read saved cart");
+        if (!response.ok) {
+            throw new Error('Could not fetch products');
+        }
+
+        products = await response.json();
+
+        render(choice1, choice2);
+
+    } catch (error) {
+        console.error('Error loading products:', error);
+        productsList.textContent = 'Could not load products.';
+    }
 }
 
-// Saving the cart
-function save() {
-  const text = JSON.stringify(cart);
-  localStorage.setItem("cart", text);
-};
+
+let cartId = "";
+
+try {
+    const saved = localStorage.getItem("cartId");
+    cartId = saved || crypto.randomUUID();
+
+    localStorage.setItem("cartId", cartId);
+
+} catch (error) {
+    console.log("Could not read or save cart ID");
+}
 
 // Drawing the products
 function render(cat, order) {
@@ -74,40 +77,23 @@ function render(cat, order) {
     emojiElement.classList.add("emoji")
     buttonElement.classList.add("buttonAdd")
 
-    buttonElement.addEventListener("click", function () {
+    buttonElement.addEventListener("click", async function () {
+    const product = spreadedProducts[i];
 
-      
+    const response = await fetch('/api/cart/items', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            cartId: cartId,
+            productId: product.id
+        })
+    });
 
-  const product = spreadedProducts[i];
+    const result = await response.json();
 
-  let found = false;
-
-  for (let item of cart) {
-    if (item.name === product.name) {
-      item.quantity++;
-      found = true;
-      break;
-      
-      
-    }
-  }
-
-  
-  if (found === false) {
-    const newProduct = {
-      name: product.name,
-      price: product.price,
-      quantity: 1,
-      category: product.category
-    };
-
-    cart.push(newProduct);
-  }
-
-
-  render(cat, order);
-  save();
-  updateCart();
+    console.log(result);
 });
 
 
@@ -127,9 +113,10 @@ function render(cat, order) {
 
   }
 }
-let choice1 = "all"
-let choice2 ="default"
-render("all", "default");
+let choice1 = "all";
+let choice2 = "default";
+
+getProducts();
 
 function updateCart(){
   let summa = 0;

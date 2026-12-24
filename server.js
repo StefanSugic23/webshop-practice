@@ -47,6 +47,36 @@ app.get('/api/test-db', async (req, res) => {
     }
 });
 
+app.post('/api/cart/items', async (req, res) => {
+    try {
+        // Create cart if it doesn't exist
+        await pool.query(
+            `INSERT INTO carts (id)
+             VALUES ($1)
+             ON CONFLICT (id) DO NOTHING`,
+            [req.body.cartId]
+        );
+
+        // Add product to cart
+        const result = await pool.query(
+            `INSERT INTO cart_items (cart_id, product_id, quantity)
+             VALUES ($1, $2, 1)
+             ON CONFLICT (cart_id, product_id)
+             DO UPDATE SET quantity = cart_items.quantity + 1
+             RETURNING *`,
+            [req.body.cartId, req.body.productId]
+        );
+
+        res.status(201).json(result.rows[0]);
+
+    } catch (error) {
+        console.log(error.message);
+        res.status(400).json({
+            error: "Kunde inte lägga till produkten i varukorgen"
+        });
+    }
+});
+
 app.listen(port, () => {
   console.log('Servern körs på http://localhost:3005');
 });
